@@ -17,9 +17,9 @@ def check(browser, width):
     page.goto("http://127.0.0.1:8000/")
     assert page.title().startswith("OptiBot")
     assert page.locator(".brand strong").inner_text() == "OptiBot"
-    welcome = " ".join([page.title(), page.locator("body").inner_text(),
-                        page.locator("#question").get_attribute("placeholder")])
-    assert "OptiSigns Help Center" in welcome
+    assert page.locator(".brand").inner_text().strip() == "OptiBot"
+    assert page.locator(".welcome p, .suggestions small, .composer-note").count() == 0
+    assert page.locator("[data-question]").count() == 4
     assert page.locator("#question").get_attribute("placeholder").startswith("Ask OptiBot")
     assert "OptiBot" in page.locator(".breadcrumb").inner_text()
     assert page.evaluate("document.body.scrollWidth <= innerWidth")

@@ -34,7 +34,7 @@ Mở [OptiBot](http://127.0.0.1:8000). Nếu chưa chạy web, mở PowerShell t
 
 | Mã | Thao tác | Điều kiện đạt | Kết quả |
 |---|---|---|---|
-| U01 | Kiểm tra trang chào ở 320, 375 và 1440 px bằng DevTools. | Hiển thị OptiBot, nhãn SUPPORT ASSISTANT 12 px, robot màu đồng nhất, biểu tượng playlist rõ. Không tràn ngang, nút gửi dùng được. Tên sản phẩm có thể xuất hiện trong tài liệu gốc. | |
+| U01 | Kiểm tra trang chào ở 320, 375 và 1440 px bằng DevTools. | Hiển thị OptiBot và 4 gợi ý chỉ có tiêu đề. Không có mô tả phụ dưới logo, lời chào hoặc ô nhập. Không tràn ngang, nút gửi dùng được. | |
 | U02 | Nhập toàn khoảng trắng, nhấn Enter. Sau đó nhập hai dòng bằng Shift+Enter. | Khoảng trắng không gửi được. Shift+Enter xuống dòng, chưa gọi API. | |
 | U03 | Mở Network, lọc `/api/chat`. Gửi D01 bằng Enter rồi nhấn Enter liên tiếp khi đang chờ. | Chỉ có một POST và một lượt trả lời. | |
 | U04 | Gửi câu hỏi rồi bấm **New chat** ngay khi đang tìm kiếm. Chờ thêm 20 giây. | Câu trả lời cũ không xuất hiện lại, có thể gửi câu mới. | |
