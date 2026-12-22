@@ -1,0 +1,9 @@
+{
+  "name": "optibot-frontend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-isolation=none",
+    "build": "node --check assets/chat.js && node --check assets/app.js"
+  }
+}
