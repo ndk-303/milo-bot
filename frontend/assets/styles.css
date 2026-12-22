@@ -299,6 +299,7 @@ body {
 .source-link { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; padding: 7px 10px; color: var(--teal-dark); border: 1px solid #cbe6de; border-radius: 8px; background: #f1faf7; font-size: 12px; text-decoration: none; }
 .source-link:hover { background: #e1f3ec; text-decoration: underline; }
 .source-type { font-weight: 700; }
+.source-url { flex-basis: 100%; overflow-wrap: anywhere; line-height: 1.45; }
 .source-arrow { margin-left: 2px; }
 .pending, .error { margin-top: 7px; font-size: 14px; line-height: 1.5; }
 .pending { color: var(--muted); }

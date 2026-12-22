@@ -121,10 +121,11 @@ function renderReply(turn) {
         link.href = url;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-        link.append(element("span", "source-type", "Article URL"), document.createTextNode(title));
+        link.append(element("span", "source-type", title));
         const arrow = element("span", "source-arrow", "↗");
         arrow.setAttribute("aria-hidden", "true");
         link.append(arrow);
+        link.append(element("span", "source-url", "Article URL: " + url));
         const item = element("li");
         item.append(link);
         sources.append(item);

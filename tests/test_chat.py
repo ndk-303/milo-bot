@@ -78,7 +78,7 @@ def test_verifies_and_limits_citations(client, provider):
         ],
     }
     create_args = provider.responses.create.call_args.kwargs
-    assert create_args["input"] == "How do I add YouTube?"
+    assert create_args["input"][-1] == {"role": "user", "content": "How do I add YouTube?"}
     assert create_args["instructions"] == chat.PROMPT
     assert create_args["model"] == "gpt-4.1-mini"
     assert create_args["tool_choice"] == {"type": "file_search"}
@@ -102,6 +102,17 @@ def test_long_list_points_to_source(client, provider):
         "answer": chat.SEE_ARTICLE,
         "citations": [{"title": "Article 1", "url": article_url(1)}],
     }
+
+
+@pytest.mark.parametrize("number", [1, 10])
+def test_literal_source_must_match_retrieved_metadata(client, provider, number):
+    mock_answer(provider, f"Open Apps.\nArticle URL: {article_url(number)}", [], {})
+    hit = SimpleNamespace(file_id="file1", attributes={"url": article_url(1), "title": "Apps"})
+    provider.responses.create.return_value.output.append(
+        SimpleNamespace(type="file_search_call", results=[hit]))
+    response = client.post("/api/chat", json={"message": "How do I add a video?"})
+    assert response.json()["citations"] == ([hit.attributes] if number == 1 else [])
+    assert provider.responses.create.call_args.kwargs["include"] == ["file_search_call.results"]
 
 
 @pytest.mark.parametrize("missing", ["API_KEY", "OPENAI_VECTOR_STORE_ID"])

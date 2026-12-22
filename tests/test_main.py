@@ -11,6 +11,7 @@ from backend.sync import SyncStats
 @pytest.fixture
 def env(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(job, "load_dotenv", lambda: None)
     monkeypatch.setenv("STATE_DB", "volume/state.db")
     monkeypatch.setenv("OPENAI_API_KEY", "private-example")
     monkeypatch.setenv("OPENAI_VECTOR_STORE_ID", "vs_test")

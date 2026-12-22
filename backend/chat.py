@@ -45,6 +45,11 @@ def _is_support_url(url: str) -> bool:
 
 
 def _citations(response: Response, client: OpenAI, store_id: str) -> list[Citation]:
+    results = {
+        hit.file_id: hit.attributes or {}
+        for item in response.output if item.type == "file_search_call"
+        for hit in (item.results or []) if hit.file_id
+    }
     file_ids = dict.fromkeys(
         annotation.file_id
         for item in response.output
@@ -54,16 +59,24 @@ def _citations(response: Response, client: OpenAI, store_id: str) -> list[Citati
         for annotation in content.annotations
         if annotation.type == "file_citation"
     )
+    # A literal Article URL can replace an annotation only when it matches a
+    # result from this response's store-scoped search.
+    urls = {m.group().rstrip(".,;") for m in URL.finditer(response.output_text)}
+    for file_id, metadata in results.items():
+        if metadata.get("url") in urls:
+            file_ids[file_id] = None
     citations: list[Citation] = []
     seen_urls: set[str] = set()
     for file_id in file_ids:
-        try:
-            source = client.vector_stores.files.retrieve(file_id, vector_store_id=store_id)
-        except NotFoundError:
-            continue
-        if source.status != "completed":
-            continue
-        attributes = source.attributes or {}
+        attributes = results.get(file_id)
+        if not attributes:
+            try:
+                source = client.vector_stores.files.retrieve(file_id, vector_store_id=store_id)
+            except NotFoundError:
+                continue
+            if source.status != "completed":
+                continue
+            attributes = source.attributes or {}
         url = attributes.get("url")
         title = attributes.get("title")
         if not isinstance(title, str) or not title.strip():
@@ -88,8 +101,17 @@ def answer(message: str) -> ChatResponse:
         response = client.responses.create(
             model=model,
             instructions=PROMPT,
-            input=message,
+            input=[
+                {"role": "developer", "content": (
+                    "For how-to questions give at most four short, actionable steps. "
+                    "Include the final save or publish action if applicable. "
+                    "Skip introductions, prerequisite lists and nested bullets. "
+                    "Copy the supporting Article URL lines exactly from the search results."
+                )},
+                {"role": "user", "content": message},
+            ],
             tools=[{"type": "file_search", "vector_store_ids": [store_id], "max_num_results": 8}],
+            include=["file_search_call.results"],
             tool_choice={"type": "file_search"},
             max_output_tokens=1000,
             store=False,
