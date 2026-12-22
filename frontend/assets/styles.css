@@ -53,7 +53,7 @@ body {
 
 .brand { display: flex; align-items: center; gap: 12px; }
 .brand strong { display: block; font-size: 22px; line-height: 1; letter-spacing: -.04em; }
-.brand div > span { display: block; margin-top: 7px; font-size: 9px; font-weight: 650; letter-spacing: .13em; color: #a8c1c8; }
+.brand div > span { display: block; margin-top: 5px; font-size: 12px; font-weight: 650; letter-spacing: .06em; color: #a8c1c8; }
 .brand-mark {
   width: 39px;
   height: 39px;
@@ -160,8 +160,8 @@ body {
   justify-content: center;
   align-items: center;
   gap: 11px;
-  background: linear-gradient(140deg, #0c9b8b 0%, #166b70 100%);
-  box-shadow: 0 10px 20px #2166622b, inset 0 1px #ffffff65, 0 0 0 6px #e2f4ee;
+  background: var(--teal);
+  box-shadow: 0 8px 16px #2166622b;
 }
 .bot::after {
   content: "";
@@ -170,7 +170,7 @@ body {
   bottom: -6px;
   width: 16px;
   height: 14px;
-  background: #147a77;
+  background: inherit;
   border-radius: 2px 0 9px 0;
   transform: skewY(-24deg);
 }
@@ -214,7 +214,6 @@ body {
 .screen { background: #e5f0fc; color: #346a9b; }
 .screen i { width: 17px; height: 12px; border: 1.5px solid currentColor; border-radius: 2px; }
 .screen i::after { content: ""; position: absolute; height: 1.5px; width: 8px; background: currentColor; left: 3px; bottom: -4px; }
-.playlist i { width: 15px; height: 1.5px; background: currentColor; box-shadow: 0 -5px, 0 5px; }
 .schedule { background: #efeafa; color: #7657a4; }
 .schedule i { width: 15px; height: 14px; border: 1.5px solid currentColor; border-radius: 2px; }
 .schedule i::after { content: ""; position: absolute; inset: 3px 0 auto; border-top: 1.5px solid currentColor; }
@@ -329,9 +328,15 @@ body {
   .topic-icon { flex-basis: 32px; height: 32px; }
   .topic-label { gap: 1px; }
   .composer-wrap { padding: 8px 13px 12px; }
-  .composer-note { font-size: 11px; margin-top: 8px; }
+  .composer-note { font-size: 12px; margin-top: 8px; }
   .transcript { padding-top: 18px; }
   .reply { padding: 14px 13px; }
+}
+
+@media (max-width: 374px) {
+  .workspace { gap: 8px; padding-inline: 10px; }
+  .brand { gap: 8px; }
+  .new-chat { padding-inline: 8px; gap: 5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
