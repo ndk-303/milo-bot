@@ -1,0 +1,13 @@
+*
+!requirements.txt
+!main.py
+!backend/
+!backend/*.py
+!backend/prompt.txt
+!frontend/
+!frontend/index.html
+!frontend/assets/
+!frontend/assets/**
+**/__pycache__/
+**/*.test.js
+**/.env*
