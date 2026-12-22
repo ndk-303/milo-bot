@@ -1,0 +1,108 @@
+import os
+import re
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from openai import NotFoundError, OpenAI
+from openai.types.responses import Response
+from pydantic import BaseModel
+
+PROMPT = Path(__file__).with_name("prompt.txt").read_text(encoding="utf-8")
+NO_SOURCE = "I couldn’t find an answer in the OptiSigns help center."
+SEE_ARTICLE = "See the OptiSigns help article below for the full instructions."
+
+ARTICLE_LINE = re.compile(r"(?im)^[ \t>*_#-]*(?:\d+[.)][ \t]*)?article url[ \t]*:.*$")
+MARKDOWN_LINK = re.compile(r"!?\[([^\]\n]*)\]\([^\n)]*\)")
+URL = re.compile(r"(?i)(?:https?://|(?<!:)//|www\.|support\.optisigns\.com/)[^\s<>()\[\]\"'\x60]+")
+BULLET = re.compile(r"(?m)^[ \t]*(?:[-*+•]|\d+[.)])[ \t]+")
+
+
+class ChatUnavailable(Exception):
+    pass
+
+
+class Citation(BaseModel):
+    title: str
+    url: str
+
+
+class ChatResponse(BaseModel):
+    answer: str
+    citations: list[Citation]
+
+
+def _is_support_url(url: str) -> bool:
+    if "\\" in url or any(character.isspace() or ord(character) < 32 for character in url):
+        return False
+    try:
+        parsed = urlsplit(url)
+    except ValueError:
+        return False
+    return (
+        parsed.scheme == "https" and parsed.netloc.lower() == "support.optisigns.com"
+        and parsed.path.startswith("/hc/en-us/articles/")
+    )
+
+
+def _citations(response: Response, client: OpenAI, store_id: str) -> list[Citation]:
+    file_ids = dict.fromkeys(
+        annotation.file_id
+        for item in response.output
+        if item.type == "message"
+        for content in item.content
+        if content.type == "output_text"
+        for annotation in content.annotations
+        if annotation.type == "file_citation"
+    )
+    citations: list[Citation] = []
+    seen_urls: set[str] = set()
+    for file_id in file_ids:
+        try:
+            source = client.vector_stores.files.retrieve(file_id, vector_store_id=store_id)
+        except NotFoundError:
+            continue
+        if source.status != "completed":
+            continue
+        attributes = source.attributes or {}
+        url = attributes.get("url")
+        title = attributes.get("title")
+        if not isinstance(title, str) or not title.strip():
+            continue
+        if not isinstance(url, str) or not _is_support_url(url) or url in seen_urls:
+            continue
+        citations.append(Citation(title=title.strip(), url=url))
+        seen_urls.add(url)
+        if len(citations) == 3:
+            break
+    return citations
+
+
+def answer(message: str) -> ChatResponse:
+    api_key = os.getenv("OPENAI_API_KEY", "").strip() or os.getenv("API_KEY", "").strip()
+    store_id = os.getenv("OPENAI_VECTOR_STORE_ID", "").strip()
+    model = os.getenv("OPENAI_MODEL", "").strip() or "gpt-4.1-mini"
+    if not api_key or not store_id:
+        raise ChatUnavailable
+
+    with OpenAI(api_key=api_key, timeout=20.0, max_retries=0) as client:
+        response = client.responses.create(
+            model=model,
+            instructions=PROMPT,
+            input=message,
+            tools=[{"type": "file_search", "vector_store_ids": [store_id], "max_num_results": 8}],
+            tool_choice={"type": "file_search"},
+            max_output_tokens=1000,
+            store=False,
+        )
+        if response.status != "completed":
+            raise ChatUnavailable
+        citations = _citations(response, client, store_id)
+
+    text = ARTICLE_LINE.sub("", response.output_text)
+    text = MARKDOWN_LINK.sub(r"\1", text)
+    text = URL.sub("", text).strip()
+    if not citations or not text:
+        return ChatResponse(answer=NO_SOURCE, citations=[])
+    if len(BULLET.findall(text)) > 5:
+        text = SEE_ARTICLE
+    return ChatResponse(answer=text, citations=citations)
