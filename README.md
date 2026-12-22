@@ -12,9 +12,9 @@ Use Python 3.11 in a virtual environment. Install with `python -m pip install -r
 
 ## Daily sync
 
-The job scans public English Zendesk pages. The sample environment limits uploads to 30 Markdown articles and prioritizes suggested topics. Leave `ARTICLE_LIMIT` unset or blank on the daily job to cover the full collection. SHA-256 detects changes. SQLite tracks uploads across restarts. New files must finish indexing before old versions detach. Missing articles stay indexed. Detached files remain in OpenAI Files.
+The sample limits uploads to 30 English articles. Unset `ARTICLE_LIMIT` for the full collection. SHA-256 detects changes and SQLite tracks progress. Failed multipart updates roll back new attachments and retry failed cleanup next run. Search can briefly see both versions during indexing or cleanup. Missing articles stay indexed. Detaching a file preserves the OpenAI Files copy.
 
-Parts split at headings and paragraphs, then words where possible. Each repeats the title and URL, with a limit of 700 tokens (700 UTF-8 bytes without tiktoken). Each part is a Markdown file with static 800-token chunking and zero overlap. JSON logs report added, updated, skipped, failed, files completed and chunks submitted. Completed files give an estimated chunk count because the indexing status does not report exact internal chunks.
+Parts split at headings, paragraphs and words. Each Markdown file includes the title and URL within 700 tokens. A warning signals fallback to 700 UTF-8 bytes. Static chunking uses 800 tokens and zero overlap. Logs separate articles processed, files uploaded, files indexed and chunks submitted. `chunks_estimated` counts observed indexing completions, including parts later rolled back. The provider status does not confirm internal chunk counts.
 
 ```sh
 docker build -t support-job .
@@ -25,4 +25,4 @@ docker run --rm --env-file .env -e STATE_DB=/data/state.db -v support-data:/data
 
 Create two Railway services from this repo. Set custom config paths to [railway.job.toml](railway.job.toml) and [railway.web.toml](railway.web.toml). Mount a persistent volume at `/data` on the job, use `STATE_DB=/data/state.db` and one replica. Use a fresh store per new database. Run the job first, then configure the same key and store ID on the web service. Expose only the web service. The daily job runs at 00:00 UTC.
 
-**Evidence pending** — No hosted run or Playground screenshot yet. Save the job log link and capture the YouTube answer with URLs in Playground using [the exact prompt](backend/prompt.txt), File Search and the same store. [Responses replaces the retired Assistants API](https://developers.openai.com/api/docs/assistants/migration).
+**Evidence** — [Live Zendesk audit](docs/evidence/ingestion.json) via `python audit_ingest.py`. For upload and delta evidence, compare two runs in `state.runs.jsonl` beside the database. Hosted logs and a Playground screenshot remain pending. Use [the prompt](backend/prompt.txt) with [Responses](https://developers.openai.com/api/docs/assistants/migration), File Search and the same store for the YouTube question.

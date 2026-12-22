@@ -1,3 +1,4 @@
+import logging
 import re
 from functools import lru_cache
 
@@ -16,6 +17,16 @@ def _encoding():
         return tiktoken.get_encoding("cl100k_base")
     except (ImportError, OSError):
         return None
+
+
+def tokenizer_name() -> str:
+    encoding = _encoding()
+    if encoding is None:
+        logging.getLogger(__name__).warning(
+            "tiktoken unavailable. Using 700 UTF-8 bytes per part, which can increase upload volume."
+        )
+        return "utf8_bytes"
+    return encoding.name
 
 
 def token_count(text: str) -> int:

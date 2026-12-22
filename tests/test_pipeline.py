@@ -38,6 +38,12 @@ def test_daily_pipeline(tmp_path, monkeypatch, capsys):
 
     assert run() == (30, 0, 0, 30)
     assert run() == (0, 0, 30, 0)
+    first, second = [json.loads(line) for line in (tmp_path / "state.runs.jsonl").read_text().splitlines()]
+    assert first["store_id"] == second["store_id"] == "vs_test"
+    assert first["articles_processed"] == second["articles_processed"] == 30
+    assert first["files_uploaded"] == first["files_indexed"] == 30
+    assert second["files_uploaded"] == second["files_indexed"] == second["chunks_submitted"] == 0
+    assert first["tokenizer"] in ("cl100k_base", "utf8_bytes")
     raw[0]["body"] = "<h2>New version</h2>"
     raw.append(dict(raw[1], id=30, html_url=raw[1]["html_url"] + "0"))
     assert run() == (1, 1, 29, 2)

@@ -23,13 +23,19 @@ LOGGER = logging.getLogger(__name__)
 
 @dataclass
 class SyncStats:
+    articles_processed: int = 0
     added: int = 0
     updated: int = 0
     skipped: int = 0
     failed: int = 0
-    files_completed: int = 0
+    files_uploaded: int = 0
+    files_indexed: int = 0
     chunks_submitted: int = 0
     chunks_estimated: int = 0
+
+    @property
+    def files_completed(self) -> int:
+        return self.files_indexed
 
     @property
     def counts(self) -> tuple[int, int, int]:
@@ -146,6 +152,7 @@ def _index_pending(db, key, client, article, parts, state, stats):
                 purpose="assistants",
             )
             file_id = uploaded.id
+            stats.files_uploaded += 1
             state.pending[slot] = (file_id, False)
             _save_state(db, key, state)
 
@@ -158,7 +165,7 @@ def _index_pending(db, key, client, article, parts, state, stats):
 
         state.pending[slot] = (file_id, True)
         _save_state(db, key, state)
-        stats.files_completed += 1
+        stats.files_indexed += 1
         stats.chunks_estimated += 1
 
 
@@ -184,7 +191,18 @@ def _sync_article(db, client, store_id: str, article: Article, stats: SyncStats)
         return "skipped"
 
     state.pending_hash = pending_hash
-    _index_pending(db, key, client, article, parts, state, stats)
+    try:
+        _index_pending(db, key, client, article, parts, state, stats)
+    except (APIError, IndexingError, ValueError, OSError):
+        # Persist rollback before making network calls. A failed detach is
+        # retried before indexing on the next run. Single files can resume.
+        if len(parts) > 1 and state.pending:
+            state.retired.extend(file_id for file_id, _ in state.pending.values())
+            state.pending.clear()
+            state.pending_hash = None
+            _save_state(db, key, state)
+            _cleanup(db, key, files, state)
+        raise
 
     outcome = "updated" if state.active_hash else "added"
     state.retired = state.active
@@ -215,6 +233,7 @@ def sync(articles: list[Article], db: sqlite3.Connection, client: OpenAI, store_
     client = client.with_options(max_retries=0, timeout=REQUEST_TIMEOUT)
     stats = SyncStats()
     for article in articles:
+        stats.articles_processed += 1
         try:
             with _article_lock(directory, store_id, article.id):
                 outcome = _sync_article(db, client, store_id, article, stats)

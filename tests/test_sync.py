@@ -116,7 +116,7 @@ def two_part_article():
     pytest.fail("Expected a two-part article")
 
 
-def test_index_failure_preserves_old_version_and_resumes_other_parts(run):
+def test_index_failure_rolls_back_all_new_parts(run):
     run_sync, fake = run
     vector_files = fake.vector_stores.files
     run_sync([article()])
@@ -125,12 +125,33 @@ def test_index_failure_preserves_old_version_and_resumes_other_parts(run):
     failed = run_sync([changed])
     assert failed.failed == 1
     assert ("test-store", "file-1") in vector_files.attached
-    assert ("test-store", "file-2") in vector_files.attached
+    assert ("test-store", "file-2") not in vector_files.attached
+    assert (failed.articles_processed, failed.files_uploaded, failed.files_indexed) == (1, 2, 1)
     assert ("test-store", "file-3") not in vector_files.attached
     succeeded = run_sync([changed])
     assert succeeded.counts == (0, 1, 0)
-    assert len(fake.files.uploads) == 4
-    assert set(vector_files.attached) == {("test-store", "file-2"), ("test-store", "file-4")}
+    assert len(fake.files.uploads) == 5
+    assert set(vector_files.attached) == {("test-store", "file-4"), ("test-store", "file-5")}
+
+
+def test_rollback_retries_detach_before_reindex(run):
+    run_sync, fake = run
+    files = fake.vector_stores.files
+    run_sync([article()])
+    files.index_failure_at = "file-3"
+    files.detach_failure.add("file-2")
+    assert run_sync([two_part_article()]).failed == 1
+    assert run_sync([two_part_article()]).files_uploaded == 0
+    files.detach_failure.clear()
+    assert run_sync([article()]).skipped == 1
+    assert set(files.attached) == {("test-store", "file-1")}
+
+
+def test_byte_fallback_is_visible(caplog, monkeypatch):
+    from backend import chunks
+    monkeypatch.setattr(chunks, "_encoding", lambda: None)
+    assert chunks.tokenizer_name() == "utf8_bytes"
+    assert "increase upload volume" in caplog.text
 
 
 def test_detach_progress_survives_restart_and_missing_file(run):
@@ -183,5 +204,6 @@ def test_poll_timeout_resumes_the_existing_attachment(run, monkeypatch):
     recovered = run_sync([article_to_sync])
     assert recovered.counts == (1, 0, 0)
     assert recovered.files_completed == 1
+    assert recovered.files_uploaded == 0
     assert recovered.chunks_submitted == 0
     assert len(fake.files.uploads) == 1

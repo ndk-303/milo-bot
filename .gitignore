@@ -8,6 +8,7 @@ __pycache__/
 .coverage
 *.sqlite*
 *.db*
+*.runs.jsonl
 *.locks/
 data/
 tmp/
