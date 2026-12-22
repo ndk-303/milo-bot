@@ -37,6 +37,14 @@ def _clean_html(html: str) -> str:
         if not isinstance(node.tag, str):
             return ""
         tag = node.tag.lower()
+        if tag == "img":
+            alt = " ".join((node.get("alt") or node.get("title") or "").split())
+            src = (node.get("src") or node.get("data-src") or "").strip()
+            if not src or src.lower().startswith(("data:", "javascript:")):
+                return alt
+            label = (alt or "Image").replace("[", r"\[").replace("]", r"\]")
+            src = src.replace(" ", "%20").replace("(", "%28").replace(")", "%29")
+            return f"![{label}]({src})"
         if tag == "pre":
             code = node.text_content().strip("\n")
             fence = "```"
@@ -48,7 +56,9 @@ def _clean_html(html: str) -> str:
         if tag in {"h1", "h2", "h3", "h4", "h5", "h6"}:
             return "\n\n" + "#" * int(tag[1]) + " " + inner.strip() + "\n\n"
         if tag == "a" and node.get("href"):
-            href = node.get("href")
+            href = node.get("href").strip()
+            if not inner.strip() or not href:
+                return inner.strip()
             return f"[{inner.strip()}]({href})"
         if tag == "code":
             return f"`{inner}`"
@@ -99,7 +109,10 @@ def fetch_articles(limit: int | None = None) -> list[Article]:
                 ):
                     found.setdefault(article.id, article)
             next_url = payload.get("next_page")
-    articles = list(found.values())
+    return select_articles(list(found.values()), limit)
+
+
+def select_articles(articles: list[Article], limit: int | None) -> list[Article]:
     if limit is None:
         return articles
     if limit < 0:

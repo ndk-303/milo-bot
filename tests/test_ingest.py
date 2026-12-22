@@ -4,6 +4,19 @@ from pathlib import Path
 from backend.ingest import render_article, write_articles
 
 
+def test_images_and_empty_anchors():
+    article = render_article({"id": 1, "body": """
+        <a href="/full"><img alt="Pick a screen" src="../thumb 1.png"></a>
+        <a href="/empty"> </a><img src="/icon.png" title="Settings">
+        <img alt="Offline diagram"><img src="/unlabelled.jpg">
+    """})
+    assert "[![Pick a screen](../thumb%201.png)](/full)" in article.markdown
+    assert "/empty" not in article.markdown
+    assert "![Settings](/icon.png)" in article.markdown
+    assert "Offline diagram" in article.markdown
+    assert "![Image](/unlabelled.jpg)" in article.markdown
+
+
 def test_fixture_normalization_and_write(tmp_path: Path):
     raws = json.loads(Path("tests/fixtures/articles.json").read_text(encoding="utf-8"))
     articles = [render_article(raw) for raw in raws]
