@@ -1,0 +1,5 @@
+[
+  {"id": 7, "title": "Using YouTube", "html_url": "https://support.optisigns.com/hc/en-us/articles/7-Using-YouTube", "body": "<nav>Menu</nav><h2>Setup</h2><p>Use <a href=\"/hc/en-us/articles/9\">this guide</a>.</p><pre><code>line one\nline two</code></pre><div class=\"advertisement\">Buy now</div>"},
+  {"id": 7, "title": "Duplicate", "html_url": "https://support.optisigns.com/a", "body": ""},
+  {"id": 8, "title": "Empty", "html_url": "https://support.optisigns.com/b", "body": ""}
+]
