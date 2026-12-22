@@ -1,0 +1,52 @@
+{
+  "scope": "Local runs against live Zendesk and OpenAI APIs. Store ID redacted.",
+  "store_fingerprint": "c7238c67c4b57213",
+  "runs": [
+    {
+      "started": "2026-12-22T08:03:35.523720+00:00",
+      "status": "ok",
+      "articles": 30,
+      "tokenizer": "cl100k_base",
+      "articles_processed": 30,
+      "added": 30,
+      "updated": 0,
+      "skipped": 0,
+      "failed": 0,
+      "files_uploaded": 162,
+      "files_indexed": 162,
+      "chunks_submitted": 162,
+      "chunks_estimated": 162,
+      "files_completed": 162,
+      "finished": "2026-12-22T08:54:59.276575+00:00"
+    },
+    {
+      "started": "2026-12-22T08:55:17.345118+00:00",
+      "status": "ok",
+      "articles": 30,
+      "tokenizer": "cl100k_base",
+      "articles_processed": 30,
+      "added": 0,
+      "updated": 0,
+      "skipped": 30,
+      "failed": 0,
+      "files_uploaded": 0,
+      "files_indexed": 0,
+      "chunks_submitted": 0,
+      "chunks_estimated": 0,
+      "files_completed": 0,
+      "finished": "2026-12-22T08:55:22.877253+00:00"
+    }
+  ],
+  "verification": {
+    "checked_at": "2026-12-22T08:55:43.067471+00:00",
+    "openai_file_counts": {
+      "cancelled": 0,
+      "completed": 162,
+      "failed": 0,
+      "in_progress": 0,
+      "total": 162
+    },
+    "unique_article_ids": 30,
+    "all_file_and_article_ids_match_sqlite": true
+  }
+}
