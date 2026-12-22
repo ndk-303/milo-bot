@@ -15,17 +15,19 @@ def check(browser, width):
 
     page.route("**/api/chat", stub)
     page.goto("http://127.0.0.1:8000/")
-    assert page.title().startswith("Milo")
-    assert page.locator(".brand strong").inner_text() == "Milo"
+    assert page.title().startswith("OptiBot")
+    assert page.locator(".brand strong").inner_text() == "OptiBot"
     welcome = " ".join([page.title(), page.locator("body").inner_text(),
                         page.locator("#question").get_attribute("placeholder")])
-    assert "optisigns" not in welcome.casefold()
+    assert "OptiSigns Help Center" in welcome
+    assert page.locator("#question").get_attribute("placeholder").startswith("Ask OptiBot")
+    assert "OptiBot" in page.locator(".breadcrumb").inner_text()
     assert page.evaluate("document.body.scrollWidth <= innerWidth")
     page.screenshot(path=f"tmp/welcome-{width}.png")
     page.locator("[data-question]").first.click()
     page.locator(".retry").click()
     page.get_by_text("Sample answer").wait_for()
-    assert page.locator(".reply-author").inner_text() == "Milo"
+    assert page.locator(".reply-author").inner_text() == "OptiBot"
     assert page.locator("#transcript a").get_attribute("href").endswith("/articles/123")
     assert page.locator(".turn").count() == 1
     page.locator(".new-chat").click()

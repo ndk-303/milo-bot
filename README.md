@@ -1,6 +1,6 @@
-# Milo
+# OptiBot Mini-Clone
 
-Milo (`milo-bot`) answers questions about OptiSigns and links to up to three Help Center sources. FastAPI serves the static chat UI and calls OpenAI Responses with File Search. Questions are independent. Only citations from indexed files in the configured store become links.
+OptiBot answers questions about OptiSigns and links to up to three Help Center sources. FastAPI serves the static chat UI and calls OpenAI Responses with File Search. Questions are independent. Only citations from indexed files in the configured store become links.
 
 ## Run locally
 
@@ -23,6 +23,6 @@ docker run --rm --env-file .env -e STATE_DB=/data/state.db -v support-data:/data
 
 ## Deploy and verify
 
-Follow the [EC2 setup guide](docs/ec2.md) for Ubuntu, Docker and systemd. One image serves the UI and API and runs a separate daily job at 00:00 UTC. Migrate the matching SQLite snapshot with the store ID before starting the job. The job keeps its database and run history in `/var/lib/milo` on the instance.
+Follow the [EC2 setup guide](docs/ec2.md) for Ubuntu, Docker and systemd. One image serves the UI and API and runs a separate daily job at 00:00 UTC. Migrate the matching SQLite snapshot with the store ID before starting the job. The job keeps its database and run history in `/var/lib/optibot` on the instance.
 
-**Live checks, 22 Dec 2026.** The [Zendesk audit](docs/evidence/ingestion.json) found 399 articles. [Two local runs](docs/evidence/live-sync.json) against OpenAI indexed 162 files for 30 articles, then skipped all 30 with zero uploads. Every remote file and article ID matched SQLite. The [original live screenshot before the rename](docs/evidence/youtube-ui.png) and [API response](docs/evidence/youtube-response.json) show the YouTube answer and source. The app uses [the supplied prompt](backend/prompt.txt) and a separate formatting instruction. Hosted job logs and a Playground screenshot remain pending.
+**Live checks, 22 Dec 2026.** The [Zendesk audit](docs/evidence/ingestion.json) found 399 articles. [Two local runs](docs/evidence/live-sync.json) against OpenAI indexed 162 files for 30 articles, then skipped all 30 with zero uploads. Every remote file and article ID matched SQLite. The [local chat screenshot](docs/evidence/youtube-ui.png) and [API response](docs/evidence/youtube-response.json) show the YouTube answer and source. The app uses [the supplied prompt](backend/prompt.txt) and a separate formatting instruction. Hosted job logs and a Playground screenshot remain pending.

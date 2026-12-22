@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
 
 logger = logging.getLogger(__name__)
-app = FastAPI(title="Milo")
+app = FastAPI(title="OptiBot")
 frontend = ROOT / "frontend"
 app.mount("/assets", StaticFiles(directory=frontend / "assets", check_dir=False), name="assets")
 
@@ -80,11 +80,11 @@ def chat_endpoint(payload: ChatRequest, request: Request) -> chat.ChatResponse:
     except RateLimitError:
         raise HTTPException(
             status_code=429,
-            detail="Milo is busy right now. Please try again in a moment.",
+            detail="OptiBot is busy right now. Please try again in a moment.",
         ) from None
     except (APIError, chat.ChatUnavailable) as exc:
         logger.warning("Chat unavailable (%s)", type(exc).__name__)
         raise HTTPException(
             status_code=503,
-            detail="Milo is unavailable right now. Please try again later.",
+            detail="OptiBot is unavailable right now. Please try again later.",
         ) from None

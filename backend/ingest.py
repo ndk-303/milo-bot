@@ -8,7 +8,7 @@ import httpx
 from lxml import html as lxml_html
 
 API_URL = "https://support.optisigns.com/api/v2/help_center/en-us/articles.json"
-HEADERS = {"User-Agent": "Milo article indexer/1.0"}
+HEADERS = {"User-Agent": "OptiBot article indexer/1.0"}
 
 
 @dataclass(frozen=True)

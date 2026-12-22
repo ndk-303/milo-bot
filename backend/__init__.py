@@ -1,1 +1,1 @@
-"""Milo support service."""
+"""OptiBot support service."""

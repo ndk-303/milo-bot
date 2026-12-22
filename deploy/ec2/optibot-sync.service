@@ -1,0 +1,12 @@
+[Unit]
+Description=Sync OptiSigns articles to OpenAI
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+TimeoutStartSec=infinity
+TimeoutStopSec=45s
+ExecStart=/usr/bin/docker run --rm --name optibot-sync --env-file /etc/optibot/app.env --env STATE_DB=/data/state.db --mount type=bind,src=/var/lib/optibot,dst=/data optibot:local python main.py
+ExecStop=-/usr/bin/docker stop optibot-sync

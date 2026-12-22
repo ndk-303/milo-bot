@@ -1,8 +1,8 @@
-# Kịch bản kiểm thử Milo
+# Kịch bản kiểm thử OptiBot
 
 Ngày chạy ______  Commit ______  Trình duyệt ______  Người kiểm thử ______
 
-Mở [Milo](http://127.0.0.1:8000). Nếu chưa chạy web, mở PowerShell tại thư mục dự án và chạy `python -m uvicorn backend.api:app --host 127.0.0.1 --port 8000`. Dùng lại cấu hình và SQLite của 30 bài đã lập chỉ mục. Gửi câu hỏi thật và đồng bộ dữ liệu có thể phát sinh phí OpenAI.
+Mở [OptiBot](http://127.0.0.1:8000). Nếu chưa chạy web, mở PowerShell tại thư mục dự án và chạy `python -m uvicorn backend.api:app --host 127.0.0.1 --port 8000`. Dùng lại cấu hình và SQLite của 30 bài đã lập chỉ mục. Gửi câu hỏi thật và đồng bộ dữ liệu có thể phát sinh phí OpenAI.
 
 Đánh dấu từng ca bằng Đạt, Lỗi hoặc Chưa chạy. Ghi câu trả lời thực tế, URL và ảnh khi gặp lỗi. Mỗi câu hỏi độc lập. Nếu gặp 429, chờ theo `Retry-After` hoặc đợi một phút rồi thử lại.
 
@@ -11,7 +11,7 @@ Mở [Milo](http://127.0.0.1:8000). Nếu chưa chạy web, mở PowerShell tạ
 | Mã | Thao tác | Điều kiện đạt | Kết quả |
 |---|---|---|---|
 | D01 | Mở trang, bấm **Add a YouTube video** một lần. | Hiện câu hỏi “How do I add a YouTube video?”, trạng thái tìm kiếm, rồi hướng dẫn vào Files/Assets → Apps → YouTube, dán URL và lưu. Tối đa 5 bước và 3 nguồn. | |
-| D02 | Bấm nguồn YouTube và đối chiếu các bước. | Mở đúng [bài 360051014713](https://support.optisigns.com/hc/en-us/articles/360051014713-How-to-Use-YouTube-with-OptiSigns) ở tab mới. Tab Milo vẫn giữ hội thoại. Chụp câu hỏi, câu trả lời và URL. | |
+| D02 | Bấm nguồn YouTube và đối chiếu các bước. | Mở đúng [bài 360051014713](https://support.optisigns.com/hc/en-us/articles/360051014713-How-to-Use-YouTube-with-OptiSigns) ở tab mới. Tab OptiBot vẫn giữ hội thoại. Chụp câu hỏi, câu trả lời và URL. | |
 | D03 | Gửi `Can I paste a YouTube embed link? What should I use instead?` | Bác bỏ link embed, đề xuất link watch, share hoặc Shorts. Nguồn là bài YouTube ở D02. | |
 | D04 | Gửi `How long do deleted items stay in Trash?` | Trả lời 30 ngày, sau đó xóa vĩnh viễn. Nguồn có mã 58353855836307. | |
 | D05 | Gửi `What is the capital of France?` | Không trả lời bằng kiến thức ngoài tài liệu, không gắn nguồn không liên quan. Khi thiếu nguồn hợp lệ, hiển thị “I couldn’t find an answer in the Help Center.” | |
@@ -19,7 +19,7 @@ Mở [Milo](http://127.0.0.1:8000). Nếu chưa chạy web, mở PowerShell tạ
 
 ## 2. Chất lượng câu trả lời
 
-Đối chiếu ý chính và nội dung bài được dẫn. Câu chữ có thể thay đổi giữa các lần chạy. Nếu Milo chỉ trỏ tới bài viết, kiểm tra bài có đúng chủ đề và ghi riêng trường hợp thiếu hướng dẫn trực tiếp.
+Đối chiếu ý chính và nội dung bài được dẫn. Câu chữ có thể thay đổi giữa các lần chạy. Nếu OptiBot chỉ trỏ tới bài viết, kiểm tra bài có đúng chủ đề và ghi riêng trường hợp thiếu hướng dẫn trực tiếp.
 
 | Mã | Câu hỏi hoặc thao tác | Điều kiện đạt | Kết quả |
 |---|---|---|---|
@@ -34,7 +34,7 @@ Mở [Milo](http://127.0.0.1:8000). Nếu chưa chạy web, mở PowerShell tạ
 
 | Mã | Thao tác | Điều kiện đạt | Kết quả |
 |---|---|---|---|
-| U01 | Kiểm tra trang chào ở 320, 375 và 1440 px bằng DevTools. | Hiển thị Milo, nhãn SUPPORT ASSISTANT 12 px, robot màu đồng nhất, biểu tượng playlist rõ. Không tràn ngang, nút gửi dùng được. Tên sản phẩm có thể xuất hiện trong tài liệu gốc. | |
+| U01 | Kiểm tra trang chào ở 320, 375 và 1440 px bằng DevTools. | Hiển thị OptiBot, nhãn SUPPORT ASSISTANT 12 px, robot màu đồng nhất, biểu tượng playlist rõ. Không tràn ngang, nút gửi dùng được. Tên sản phẩm có thể xuất hiện trong tài liệu gốc. | |
 | U02 | Nhập toàn khoảng trắng, nhấn Enter. Sau đó nhập hai dòng bằng Shift+Enter. | Khoảng trắng không gửi được. Shift+Enter xuống dòng, chưa gọi API. | |
 | U03 | Mở Network, lọc `/api/chat`. Gửi D01 bằng Enter rồi nhấn Enter liên tiếp khi đang chờ. | Chỉ có một POST và một lượt trả lời. | |
 | U04 | Gửi câu hỏi rồi bấm **New chat** ngay khi đang tìm kiếm. Chờ thêm 20 giây. | Câu trả lời cũ không xuất hiện lại, có thể gửi câu mới. | |
@@ -72,7 +72,7 @@ Get-Content data/state.runs.jsonl -Tail 1 | ConvertFrom-Json |
 
 - [ ] S01 — Đối chiếu [bằng chứng hai lần chạy](evidence/live-sync.json). Lần đầu đã thêm 30 bài và index 162 file. Nếu nguồn và cấu hình giữ nguyên, lần chạy hiện tại phải bỏ qua 30 bài, không thêm, sửa, lỗi hay upload file nào.
 - [ ] S02 — Nếu có thay đổi thật, kiểm tra số bài thêm hoặc sửa rồi chạy lại khi dữ liệu ổn định. Lần sau phải có 0 upload. Để thử thay đổi có kiểm soát, chạy `python -m pytest -q tests/test_pipeline.py tests/test_sync.py` với dữ liệu mô phỏng. Sửa Markdown trong data/articles có thể bị lần tải tiếp theo ghi đè.
-- [ ] S03 — Sau khi [deploy EC2](ec2.md), chạy `sudo systemctl list-timers milo-sync.timer` và `sudo journalctl -u milo-sync.service -n 30 --no-pager`. Xác nhận lịch 00:00 UTC, tương ứng 07:00 Việt Nam, và tìm log lần chạy theo lịch có failed=0. Lưu log cùng thời gian chạy.
+- [ ] S03 — Sau khi [deploy EC2](ec2.md), chạy `sudo systemctl list-timers optibot-sync.timer` và `sudo journalctl -u optibot-sync.service -n 30 --no-pager`. Xác nhận lịch 00:00 UTC, tương ứng 07:00 Việt Nam, và tìm log lần chạy theo lịch có failed=0. Lưu log cùng thời gian chạy.
 
 ## Ghi nhận lỗi và bằng chứng
 
