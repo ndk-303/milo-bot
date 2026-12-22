@@ -8,8 +8,8 @@ from openai.types.responses import Response
 from pydantic import BaseModel
 
 PROMPT = Path(__file__).with_name("prompt.txt").read_text(encoding="utf-8")
-NO_SOURCE = "I couldn’t find an answer in the OptiSigns help center."
-SEE_ARTICLE = "See the OptiSigns help article below for the full instructions."
+NO_SOURCE = "I couldn’t find an answer in the Help Center."
+SEE_ARTICLE = "See the linked article for the full instructions."
 
 ARTICLE_LINE = re.compile(r"(?im)^[ \t>*_#-]*(?:\d+[.)][ \t]*)?article url[ \t]*:.*$")
 MARKDOWN_LINK = re.compile(r"!?\[([^\]\n]*)\]\([^\n)]*\)")

@@ -17,6 +17,9 @@ def check(browser, width):
     page.goto("http://127.0.0.1:8000/")
     assert page.title().startswith("Milo")
     assert page.locator(".brand strong").inner_text() == "Milo"
+    welcome = " ".join([page.title(), page.locator("body").inner_text(),
+                        page.locator("#question").get_attribute("placeholder")])
+    assert "optisigns" not in welcome.casefold()
     assert page.evaluate("document.body.scrollWidth <= innerWidth")
     page.screenshot(path=f"tmp/welcome-{width}.png")
     page.locator("[data-question]").first.click()
