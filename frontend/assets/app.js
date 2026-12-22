@@ -99,7 +99,7 @@ function answerBody(answer) {
 
 function renderReply(turn) {
   const group = element("div", "reply");
-  group.append(element("span", "reply-author", "OptiBot"));
+  group.append(element("span", "reply-author", "LumaDesk"));
   if (turn.status === "pending") {
     group.append(element("p", "pending", "Looking through the Help Center…"));
   } else if (turn.status === "failed") {
@@ -150,9 +150,9 @@ function render() {
   }));
   const latest = chat.turns.at(-1);
   if (!latest) announcement.textContent = "New chat started.";
-  else if (chat.pending) announcement.textContent = "OptiBot is looking for an answer.";
+  else if (chat.pending) announcement.textContent = "LumaDesk is looking for an answer.";
   else if (latest.status === "failed") announcement.textContent = "The question could not be answered. Try again.";
-  else announcement.textContent = "OptiBot has replied. The reply is in the conversation.";
+  else announcement.textContent = "LumaDesk has replied. The reply is in the conversation.";
   updateComposer();
   requestAnimationFrame(() => {
     if (!chat.turns.length) scroller.scrollTop = 0;

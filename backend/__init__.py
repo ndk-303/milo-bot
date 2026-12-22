@@ -1,1 +1,1 @@
-"""OptiBot support service."""
+"""LumaDesk support service."""

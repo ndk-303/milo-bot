@@ -10,11 +10,11 @@ export async function sendMessage(message, signal) {
   if (response.status === 429) {
     throw new Error("Too many requests. Wait a moment and try again.");
   }
-  if (!response.ok) throw new Error("OptiBot is temporarily unavailable. Please try again.");
+  if (!response.ok) throw new Error("LumaDesk is temporarily unavailable. Please try again.");
 
   const { answer, citations } = await response.json();
   if (typeof answer !== "string" || !answer.trim() || !Array.isArray(citations)) {
-    throw new Error("OptiBot returned an incomplete reply. Please try again.");
+    throw new Error("LumaDesk returned an incomplete reply. Please try again.");
   }
   const sources = new Map();
   for (const citation of citations) {

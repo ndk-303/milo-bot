@@ -15,11 +15,14 @@ def check(browser, width):
 
     page.route("**/api/chat", stub)
     page.goto("http://127.0.0.1:8000/")
+    assert page.title().startswith("LumaDesk")
+    assert page.locator(".brand strong").inner_text() == "LumaDesk"
     assert page.evaluate("document.body.scrollWidth <= innerWidth")
     page.screenshot(path=f"tmp/welcome-{width}.png")
     page.locator("[data-question]").first.click()
     page.locator(".retry").click()
     page.get_by_text("Sample answer").wait_for()
+    assert page.locator(".reply-author").inner_text() == "LumaDesk"
     assert page.locator("#transcript a").get_attribute("href").endswith("/articles/123")
     assert page.locator(".turn").count() == 1
     page.locator(".new-chat").click()

@@ -120,7 +120,7 @@ def test_missing_configuration_returns_friendly_503(client, provider, monkeypatc
     monkeypatch.delenv(missing)
     response = client.post("/api/chat", json={"message": "How do I get started?"})
     assert response.status_code == 503
-    assert response.json()["detail"] == "OptiBot is unavailable right now. Please try again later."
+    assert response.json()["detail"] == "LumaDesk is unavailable right now. Please try again later."
     provider.responses.create.assert_not_called()
 
 

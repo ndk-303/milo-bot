@@ -1,4 +1,4 @@
-# Triển khai OptiBot trên một máy EC2
+# Triển khai LumaDesk trên một máy EC2
 
 Hướng dẫn này dùng Ubuntu Server 24.04 LTS x86_64. Một Docker image chạy hai tác vụ riêng. Web phục vụ cả frontend và FastAPI. Job chạy bằng systemd timer lúc **07:00 giờ Việt Nam** mỗi ngày, tương ứng 00:00 UTC. Máy cần hoạt động vào thời điểm đó. Nếu lỡ lịch khi máy tắt, `Persistent=true` cho phép chạy bù sau khi bật lại.
 
@@ -16,13 +16,13 @@ Chạy trong PowerShell ở thư mục dự án. Thay đường dẫn key và IP
 
 ```powershell
 Set-Location D:\App\optisight
-$Key = "$HOME\Downloads\optibot.pem"
+$Key = "$HOME\Downloads\lumadesk.pem"
 $Server = "ubuntu@203.0.113.10"
 python deploy/ec2/prepare.py
 if ($LASTEXITCODE) { throw "Không tạo được gói triển khai" }
-ssh -i $Key $Server 'install -d -m 700 ~/optibot-incoming'
+ssh -i $Key $Server 'install -d -m 700 ~/lumadesk-incoming'
 if ($LASTEXITCODE) { throw "Kiểm tra IP, SSH key và Security Group" }
-scp -i $Key data/ec2/app.tar.gz data/ec2/state.db .env "${Server}:optibot-incoming/"
+scp -i $Key data/ec2/app.tar.gz data/ec2/state.db .env "${Server}:lumadesk-incoming/"
 if ($LASTEXITCODE) { throw "Chưa chuyển đủ file" }
 ssh -i $Key $Server
 ```
@@ -37,19 +37,19 @@ Chạy trong phiên SSH vừa mở. Các lệnh dưới đây dành cho máy Ubu
 set -e
 sudo apt-get update
 sudo apt-get install -y docker.io curl
-cd ~/optibot-incoming
-sudo install -d -m 700 /etc/optibot /var/lib/optibot
-sudo test ! -e /var/lib/optibot/state.db || { echo 'Đã có database. Dùng mục cập nhật.'; exit 1; }
-sudo install -m 600 .env /etc/optibot/app.env
-sudo install -m 600 state.db /var/lib/optibot/state.db
+cd ~/lumadesk-incoming
+sudo install -d -m 700 /etc/lumadesk /var/lib/lumadesk
+sudo test ! -e /var/lib/lumadesk/state.db || { echo 'Đã có database. Dùng mục cập nhật.'; exit 1; }
+sudo install -m 600 .env /etc/lumadesk/app.env
+sudo install -m 600 state.db /var/lib/lumadesk/state.db
 rm -- .env state.db
-mkdir -p ~/optibot
-tar -xzf app.tar.gz -C ~/optibot
-cd ~/optibot
+mkdir -p ~/lumadesk
+tar -xzf app.tar.gz -C ~/lumadesk
+cd ~/lumadesk
 sudo bash deploy/ec2/install.sh
 ```
 
-Installer build image, đối chiếu ID kho với SQLite ở chế độ chỉ đọc và khởi động web. Khi `/health` phản hồi, installer bật timer. Database, Markdown và nhật ký nằm trên ổ đĩa máy chủ tại `/var/lib/optibot`. Job luôn ghi vào `/data/state.db` trong container. Sao lưu thư mục này trước khi thay máy hoặc terminate instance. Không đưa key vào image hay unit systemd.
+Installer build image, đối chiếu ID kho với SQLite ở chế độ chỉ đọc và khởi động web. Khi `/health` phản hồi, installer bật timer. Database, Markdown và nhật ký nằm trên ổ đĩa máy chủ tại `/var/lib/lumadesk`. Job luôn ghi vào `/data/state.db` trong container. Sao lưu thư mục này trước khi thay máy hoặc terminate instance. Không đưa key vào image hay unit systemd.
 
 ## 4. Kiểm tra và lấy bằng chứng
 
@@ -57,13 +57,13 @@ Trên Ubuntu, chạy job thủ công qua chính service đã đặt lịch. Lệ
 
 ```bash
 curl -fsS http://127.0.0.1:8000/health
-sudo systemctl is-active optibot-web optibot-sync.timer
-sudo systemctl list-timers optibot-sync.timer
-sudo systemctl start optibot-sync.service
-sudo journalctl -u optibot-sync.service -n 30 --no-pager
+sudo systemctl is-active lumadesk-web lumadesk-sync.timer
+sudo systemctl list-timers lumadesk-sync.timer
+sudo systemctl start lumadesk-sync.service
+sudo journalctl -u lumadesk-sync.service -n 30 --no-pager
 ```
 
-Job dạng `oneshot` trở về `inactive` khi thành công. Nếu lỗi, xem journal, kiểm tra `/etc/optibot/app.env` và kết nối mạng. Nhật ký lỗi web nằm ở `sudo journalctl -u optibot-web -n 50 --no-pager`.
+Job dạng `oneshot` trở về `inactive` khi thành công. Nếu lỗi, xem journal, kiểm tra `/etc/lumadesk/app.env` và kết nối mạng. Nhật ký lỗi web nằm ở `sudo journalctl -u lumadesk-web -n 50 --no-pager`.
 
 Sau lần chạy theo lịch, xuất log thật trên EC2. Đoạn này bỏ store ID và chỉ lấy các trường cần thiết. Kiểm tra giờ chạy bằng journal trước khi dùng làm bằng chứng.
 
@@ -71,11 +71,11 @@ Sau lần chạy theo lịch, xuất log thật trên EC2. Đoạn này bỏ sto
 sudo python3 - <<'PY' > ~/ec2-run.json
 import json
 from pathlib import Path
-row = json.loads(Path("/var/lib/optibot/state.runs.jsonl").read_text().splitlines()[-1])
+row = json.loads(Path("/var/lib/lumadesk/state.runs.jsonl").read_text().splitlines()[-1])
 fields = "started finished status tokenizer articles_processed added updated skipped failed files_uploaded files_indexed chunks_submitted chunks_estimated"
 print(json.dumps({k: row.get(k) for k in fields.split()}, indent=2))
 PY
-systemctl list-timers optibot-sync.timer --no-pager > ~/ec2-timer.txt
+systemctl list-timers lumadesk-sync.timer --no-pager > ~/ec2-timer.txt
 cat ~/ec2-run.json
 ```
 
@@ -103,8 +103,8 @@ Chat public dùng ngân sách OpenAI của bạn. Giới hạn quyền truy cậ
 Khi sửa code, chạy lại `python deploy/ec2/prepare.py` rồi chỉ chuyển archive. **Không ghi đè database EC2 bằng snapshot local cũ.**
 
 ```powershell
-scp -i $Key data/ec2/app.tar.gz "${Server}:optibot-incoming/"
-ssh -i $Key $Server 'cd ~/optibot && tar -xzf ~/optibot-incoming/app.tar.gz && sudo bash deploy/ec2/install.sh'
+scp -i $Key data/ec2/app.tar.gz "${Server}:lumadesk-incoming/"
+ssh -i $Key $Server 'cd ~/lumadesk && tar -xzf ~/lumadesk-incoming/app.tar.gz && sudo bash deploy/ec2/install.sh'
 ```
 
-Khi đổi key, sửa `sudoedit /etc/optibot/app.env` và chạy `sudo systemctl restart optibot-web`. Job đọc lại file ở lượt kế tiếp. Dùng `sudo systemctl disable --now optibot-sync.timer` để ngừng lịch mới. Job đang chạy vẫn tiếp tục. Bật lại bằng `sudo systemctl enable --now optibot-sync.timer`.
+Khi đổi key, sửa `sudoedit /etc/lumadesk/app.env` và chạy `sudo systemctl restart lumadesk-web`. Job đọc lại file ở lượt kế tiếp. Dùng `sudo systemctl disable --now lumadesk-sync.timer` để ngừng lịch mới. Job đang chạy vẫn tiếp tục. Bật lại bằng `sudo systemctl enable --now lumadesk-sync.timer`.
