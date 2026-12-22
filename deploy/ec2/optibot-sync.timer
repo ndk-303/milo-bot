@@ -1,0 +1,10 @@
+[Unit]
+Description=Sync OptiSigns daily at 07:00 Vietnam time
+
+[Timer]
+OnCalendar=*-*-* 00:00:00 UTC
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

@@ -17,4 +17,4 @@ docs/superpowers/
 node_modules/
 .next/
 .vercel/
-.railway/
+*.pem

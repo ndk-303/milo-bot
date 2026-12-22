@@ -17,6 +17,11 @@ jobs:
       - run: python -m pip install -r requirements-dev.txt playwright
       - run: python -m pytest -q
       - run: npm --prefix frontend test && npm --prefix frontend run build
+      - name: Check EC2 installer and systemd units
+        run: |
+          bash -n deploy/ec2/install.sh
+          systemd-analyze verify deploy/ec2/*.service deploy/ec2/*.timer
+          systemd-analyze calendar '*-*-* 00:00:00 UTC'
       - run: docker build -t support-job .
       - run: python -m playwright install --with-deps chromium
       - name: Test UI against local container
