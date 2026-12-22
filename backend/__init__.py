@@ -1,1 +1,1 @@
-"""LumaDesk support service."""
+"""Milo support service."""
