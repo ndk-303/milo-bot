@@ -12,6 +12,7 @@ __pycache__/
 *.locks/
 data/
 tmp/
+output/
 *.pdf
 docs/superpowers/
 node_modules/

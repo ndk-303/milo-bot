@@ -1,0 +1,17 @@
+{
+  "source": "EC2 systemd service run (manual verification)",
+  "schedule": "daily at 00:00 UTC (07:00 Vietnam time)",
+  "started": "2026-12-23T06:51:58.963330+00:00",
+  "finished": "2026-12-23T06:52:05.982126+00:00",
+  "status": "ok",
+  "tokenizer": "cl100k_base",
+  "articles_processed": 30,
+  "added": 0,
+  "updated": 0,
+  "skipped": 30,
+  "failed": 0,
+  "files_uploaded": 0,
+  "files_indexed": 0,
+  "chunks_submitted": 0,
+  "chunks_estimated": 0
+}
