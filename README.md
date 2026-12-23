@@ -25,5 +25,6 @@ Production runs on EC2 with Docker and systemd. The sync timer runs daily at 00:
 - [Local first and repeat runs](docs/evidence/live-sync.json): 162 files indexed, then 30 skipped.
 - [Zendesk ingestion audit](docs/evidence/ingestion.json).
 - [YouTube answer with citation](docs/evidence/youtube-ui.png) and [API response](docs/evidence/youtube-response.json).
+- [Automated checks](docs/evidence/test-run.json): 35 Python and 4 frontend tests passed.
 
 The verbatim system prompt is in `backend/prompt.txt`. Run checks with `python -m pytest -q` and `npm --prefix frontend test`.

@@ -1,0 +1,21 @@
+{
+  "checked_at": "2026-12-23T08:27:02+00:00",
+  "results": [
+    {
+      "command": "python -m pytest -q",
+      "status": "passed",
+      "passed": 35,
+      "failed": 0,
+      "duration_seconds": 8.84
+    },
+    {
+      "command": "npm --prefix frontend test",
+      "status": "passed",
+      "passed": 4,
+      "failed": 0,
+      "duration_ms": 82.9
+    }
+  ],
+  "total_passed": 39,
+  "total_failed": 0
+}
