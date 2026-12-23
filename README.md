@@ -21,10 +21,11 @@ Production runs on EC2 with Docker and systemd. The sync timer runs daily at 00:
 
 ## Evidence
 
-- [EC2 sync run](docs/evidence/ec2-run.json): 30 skipped, 0 uploads, 0 failures.
-- [Local first and repeat runs](docs/evidence/live-sync.json): 162 files indexed, then 30 skipped.
+- [Manual EC2 service run](docs/evidence/ec2-run.json): 30 skipped, 0 uploads, 0 failures.
+- [Demo logs](docs/evidence/demo-sync.txt): 162 files indexed, then 0 uploads. Editing one article uploaded two files and skipped 29 articles. [Local runs](docs/evidence/live-sync.json).
 - [Zendesk ingestion audit](docs/evidence/ingestion.json).
-- [YouTube answer with citation](docs/evidence/youtube-ui.png) and [API response](docs/evidence/youtube-response.json).
+- [Playground answer and citation](docs/evidence/youtube-playground.png) (scrolling capture, GPT-5.4 mini) and [prompt with File Search enabled](docs/evidence/playground-settings.png).
+- [OptiBot web answer](docs/evidence/youtube-ui.png) and [API response](docs/evidence/youtube-response.json).
 - [Automated checks](docs/evidence/test-run.json): 35 Python and 4 frontend tests passed.
 
 The verbatim system prompt is in `backend/prompt.txt`. Run checks with `python -m pytest -q` and `npm --prefix frontend test`.

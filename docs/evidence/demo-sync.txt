@@ -1,0 +1,96 @@
+OptiBot sync demonstration | 2026-12-23 UTC
+The three excerpts use one isolated OpenAI vector store and one SQLite database
+on EC2. IDs are shown as suffixes. The scheduled production service is separate.
+
+1. Initial upload from Zendesk
+A demo runner called backend.sync.sync with eight article workers in Docker.
+The production main.py processes the articles sequentially.
+
+09:12:06 UTC OpenAI vector store e1b1936d
+FileCounts(cancelled=0, completed=0, failed=0, in_progress=0, total=0)
+Zendesk 30 articles
+360051014713 parts: 4 tokens: [673, 602, 694, 322]
+09:12:45 UTC 58353855836307 indexed 3 failed 0
+09:13:00 UTC 360016374813 indexed 4 failed 0
+09:13:13 UTC 360051014713 indexed 4 failed 0
+09:13:14 UTC 57730354923923 indexed 3 failed 0
+09:13:33 UTC 55669121864979 indexed 6 failed 0
+09:13:39 UTC 57946980891027 indexed 6 failed 0
+09:13:50 UTC 58092679349907 indexed 7 failed 0
+09:13:55 UTC 28295104605843 indexed 5 failed 0
+09:14:22 UTC 55906396437523 indexed 3 failed 0
+09:14:26 UTC 56498391179667 indexed 4 failed 0
+09:14:37 UTC 56498363329683 indexed 4 failed 0
+09:14:39 UTC 56493703696659 indexed 5 failed 0
+09:14:45 UTC 57688527779219 indexed 6 failed 0
+09:15:22 UTC 56987330525587 indexed 5 failed 0
+09:15:50 UTC 55416186918163 indexed 2 failed 0
+09:16:03 UTC 55450681344915 indexed 6 failed 0
+09:16:04 UTC 55709616003219 indexed 6 failed 0
+09:16:15 UTC 55895814798739 indexed 9 failed 0
+09:16:16 UTC 55719322614803 indexed 7 failed 0
+09:16:36 UTC 57645638683411 indexed 11 failed 0
+09:16:39 UTC 55640830295187 indexed 6 failed 0
+09:16:47 UTC 53293393593491 indexed 2 failed 0
+09:17:04 UTC 53216900345875 indexed 3 failed 0
+09:17:04 UTC 53095698149011 indexed 2 failed 0
+09:17:06 UTC 55416185869331 indexed 4 failed 0
+09:17:13 UTC 54095075680275 indexed 6 failed 0
+09:18:10 UTC 55447693635731 indexed 14 failed 0
+09:18:16 UTC 53952018650515 indexed 7 failed 0
+09:18:20 UTC 53497007807251 indexed 7 failed 0
+09:18:44 UTC 53028011485715 indexed 5 failed 0
+09:18:44 UTC {
+  "articles_processed": 30,
+  "added": 30,
+  "updated": 0,
+  "skipped": 0,
+  "failed": 0,
+  "files_uploaded": 162,
+  "files_indexed": 162,
+  "chunks_submitted": 162,
+  "chunks_estimated": 162
+}
+FileCounts(cancelled=0, completed=162, failed=0, in_progress=0, total=162)
+SQLite    360051014713 file 93CcK3LyrB
+OpenAI    360051014713 file 93CcK3LyrB completed
+https://support.optisigns.com/hc/en-us/articles/360051014713-How-to-Use-YouTube-with-OptiSigns
+
+2. Unchanged source
+The runner called main.main() in the same container image. PowerShell selected
+the following fields from its JSON output.
+
+started            : 2026-12-23T09:24:42.439628+00:00
+status             : ok
+articles_processed : 30
+added              : 0
+updated            : 0
+skipped            : 30
+failed             : 0
+files_uploaded     : 0
+files_indexed      : 0
+
+3. Controlled edit
+The runner appended one line in memory to a copy of a single article and called
+backend.sync.sync with all thirty articles. The edit was local to the demo.
+A subsequent sync restored the guide from Zendesk.
+
+09:24:52 UTC OpenAI vector store e1b1936d
+FileCounts(cancelled=0, completed=162, failed=0, in_progress=0, total=162)
+Zendesk 30 articles
+360051014713 parts: 4 tokens: [673, 602, 694, 322]
+Local edit only | 55416186918163 How to Get a Microsoft Teams Webhook URL for OptiSigns Broadcast
+Before: ie8tNgB1eH
++ Last reviewed for the indexing demo.
+After:  DZ2crZYZBU
+09:25:25 UTC {
+  "articles_processed": 30,
+  "added": 0,
+  "updated": 1,
+  "skipped": 29,
+  "failed": 0,
+  "files_uploaded": 2,
+  "files_indexed": 2,
+  "chunks_submitted": 2,
+  "chunks_estimated": 2
+}
