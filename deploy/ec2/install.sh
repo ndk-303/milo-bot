@@ -26,6 +26,20 @@ install -m 644 deploy/ec2/optibot-{web.service,sync.service,sync.timer} /etc/sys
 systemctl daemon-reload
 systemctl enable optibot-web.service
 systemctl restart optibot-web.service
-curl -fsS --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/health
+ready=0
+for _ in {1..30}; do
+  if curl -fsS --max-time 2 http://127.0.0.1:8000/health >/dev/null; then
+    ready=1
+    break
+  fi
+  sleep 1
+done
+if [ "$ready" -ne 1 ]; then
+  systemctl status optibot-web.service --no-pager -l || true
+  journalctl -u optibot-web.service -n 50 --no-pager || true
+  echo 'Web health check did not become ready within 30 seconds.' >&2
+  exit 1
+fi
+echo 'Web health check passed.'
 systemctl enable --now optibot-sync.timer
 systemctl list-timers optibot-sync.timer

@@ -10,11 +10,17 @@ from pydantic import BaseModel
 PROMPT = Path(__file__).with_name("prompt.txt").read_text(encoding="utf-8")
 NO_SOURCE = "I couldn’t find an answer in the Help Center."
 SEE_ARTICLE = "See the linked article for the full instructions."
+GREETING_REPLY = "Hi! I’m OptiBot. What can I help you find in the OptiSigns Help Center?"
 
 ARTICLE_LINE = re.compile(r"(?im)^[ \t>*_#-]*(?:\d+[.)][ \t]*)?article url[ \t]*:.*$")
 MARKDOWN_LINK = re.compile(r"!?\[([^\]\n]*)\]\([^\n)]*\)")
 URL = re.compile(r"(?i)(?:https?://|(?<!:)//|www\.|support\.optisigns\.com/)[^\s<>()\[\]\"'\x60]+")
 BULLET = re.compile(r"(?m)^[ \t]*(?:[-*+•]|\d+[.)])[ \t]+")
+GREETING = re.compile(
+    r"(?:(?:hi|hello|hey|howdy)(?:[,\s]+(?:there|optibot|bot))?"
+    r"|good\s+(?:morning|afternoon|evening))[!.?]*",
+    re.IGNORECASE,
+)
 
 
 class ChatUnavailable(Exception):
@@ -91,6 +97,9 @@ def _citations(response: Response, client: OpenAI, store_id: str) -> list[Citati
 
 
 def answer(message: str) -> ChatResponse:
+    if GREETING.fullmatch(message.strip()):
+        return ChatResponse(answer=GREETING_REPLY, citations=[])
+
     api_key = os.getenv("OPENAI_API_KEY", "").strip() or os.getenv("API_KEY", "").strip()
     store_id = os.getenv("OPENAI_VECTOR_STORE_ID", "").strip()
     model = os.getenv("OPENAI_MODEL", "").strip() or "gpt-4.1-mini"

@@ -54,6 +54,16 @@ def test_rejects_invalid_message(client, message):
     assert client.post("/api/chat", json={"message": message}).status_code == 422
 
 
+@pytest.mark.parametrize("message", [
+    "hello", "Hello!", "hello OptiBot", "Hi there.", "good morning",
+])
+def test_greetings_get_a_direct_reply_without_file_search(client, provider, message):
+    response = client.post("/api/chat", json={"message": message})
+    assert response.status_code == 200
+    assert response.json() == {"answer": chat.GREETING_REPLY, "citations": []}
+    provider.responses.create.assert_not_called()
+
+
 def test_verifies_and_limits_citations(client, provider):
     mock_answer(
         provider,
@@ -136,8 +146,8 @@ def test_timeout_returns_friendly_503(client, provider):
 def test_chat_rate_limit(client, provider):
     mock_answer(provider, "Unverified answer", [], {})
     for _ in range(10):
-        assert client.post("/api/chat", json={"message": "Hello"}).status_code == 200
-    response = client.post("/api/chat", json={"message": "Hello"})
+        assert client.post("/api/chat", json={"message": "What is supported?"}).status_code == 200
+    response = client.post("/api/chat", json={"message": "What is supported?"})
     assert response.status_code == 429
     assert int(response.headers["Retry-After"]) > 0
     assert provider.responses.create.call_count == 10

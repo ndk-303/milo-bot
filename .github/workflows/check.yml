@@ -27,7 +27,24 @@ jobs:
       - name: Test UI against local container
         run: |
           docker run -d --name web -p 127.0.0.1:8000:8000 support-job python -m uvicorn backend.api:app --host 0.0.0.0
-          curl -fsS --retry 15 --retry-connrefused --retry-delay 1 http://localhost:8000/health
+          ready=0
+          for attempt in {1..30}; do
+            if curl -fsS http://127.0.0.1:8000/health; then
+              ready=1
+              break
+            fi
+            if [ "$(docker inspect --format='{{.State.Running}}' web)" != "true" ]; then
+              echo "Web container exited before the health check passed"
+              docker logs web
+              exit 1
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "Web container did not become healthy within 30 seconds"
+            docker logs web
+            exit 1
+          fi
           python tests/browser_smoke.py
       - uses: actions/upload-artifact@v4
         if: always()
